@@ -1,0 +1,26 @@
+{
+  "tag_name": "v0.8.12",
+  "html_url": "https://github.com/LingyiChen-AI/huiyi/releases/tag/v0.8.12",
+  "draft": false,
+  "prerelease": false,
+  "body": "## 修复 macOS 悬浮字幕复用塌陷与新增 AI 平台预设 🛠️\n\n- 🛠️ **修复 macOS 悬浮字幕窗口经 `Hide()` 隐藏复用后尺寸塌陷为 `0×0` 的问题（回应 #100）。**\n  - 为 `SubtitleWindow` 增加 `MinWidth=\"420\"` 与 `MinHeight=\"96\"` 保护；\n  - 每次 `ShowLive()` 显示前及显示后检测宽高塌陷并自动恢复默认宽度、`SizeToContent=\"Height\"` 与布局测量。\n- ✨ **AI 服务平台新增 TrustedRouter（#98）与 MartLLM（#99）预设**，填好 API key 即可获取模型列表。\n\n## 下载\n\n- **HuiYi-Setup.exe**：Windows 安装包，可以选安装位置，之后会自动更新\n- **HuiYi.App-win-Portable.zip**：Windows 免安装版，解压即用，也会自动更新\n- **HuiYi-mac-arm64.dmg**：Mac 版（Apple 芯片，macOS 14.2+），之后会自动更新\n- **HuiYi-mac-x64.dmg**：Mac 版（Intel 芯片，macOS 14.2+），之后会自动更新\n- **HuiYi-Android-arm64.apk**：安卓手机安装包（Android 8.0+，主流 arm64 机型）\n- **HuiYi-Android-x64.apk**：安卓 x86_64 模拟器 / 设备安装包\n\n---\n\n## 完整改动\n\n<details>\n<summary>查看全部提交</summary>\n\n* chore: 发布 0.8.12 ([fd60d1c](https://github.com/LingyiChen-AI/huiyi/commit/fd60d1c6658a8906542dee89d5de9c5ea5f2b7d8))\n* fix: 修复苹果端悬浮字幕隐藏复用后尺寸塌陷的问题 ([f7cb7f3](https://github.com/LingyiChen-AI/huiyi/commit/f7cb7f37183e17924414b48e120dbe9923979372))\n* feat: AI 服务平台新增 MartLLM，填好 key 即可获取模型列表 ([cc20b22](https://github.com/LingyiChen-AI/huiyi/commit/cc20b22e42503e32d740b5dfed7d169788e05ad9))\n* feat: AI 服务平台新增 TrustedRouter，填好 key 即可获取模型列表 ([1f649ef](https://github.com/LingyiChen-AI/huiyi/commit/1f649efe9c1f6a4fc135291384fbab197cf5e33b))\n\n</details>\n\n完整对比：https://github.com/LingyiChen-AI/huiyi/compare/v0.8.11...v0.8.12\r\n",
+  "mirrors": [
+    "https://hk.gh-proxy.org/",
+    "https://gh-proxy.com/",
+    "https://ghfast.top/"
+  ],
+  "assets": [
+    {
+      "name": "HuiYi-Android-arm64.apk",
+      "browser_download_url": "https://github.com/LingyiChen-AI/huiyi/releases/download/v0.8.12/HuiYi-Android-arm64.apk",
+      "size": 27756834,
+      "sha256": "a1a0b271d70837e990bca9f4081159f69b3ec5fb5194774148a26a574d415f1c"
+    },
+    {
+      "name": "HuiYi-Android-x64.apk",
+      "browser_download_url": "https://github.com/LingyiChen-AI/huiyi/releases/download/v0.8.12/HuiYi-Android-x64.apk",
+      "size": 29313047,
+      "sha256": "65bcc425aecd6438824ff35bdf40999ae8f031283438b694ebf684a231b13093"
+    }
+  ]
+}

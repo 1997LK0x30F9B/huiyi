@@ -22,6 +22,18 @@ internal sealed class AndroidLocalLlm : ILocalLlmEngine, IDisposable
 
     public bool IsReady(string model) => !nativeMissing && store.IsReady(model);
 
+    /// What this phone can actually accelerate with, for the debug log: SoC and the llama.cpp backend.
+    public static string DescribeAccelerator()
+    {
+        var soc = OperatingSystem.IsAndroidVersionAtLeast(31)
+            ? $"{Android.OS.Build.SOC_MANUFACTURER}/{Android.OS.Build.SOC_MODEL}"
+            : Android.OS.Build.Hardware;
+        string backend;
+        try { backend = Marshal.PtrToStringUTF8(Native.huiyi_llm_backend()) ?? "cpu"; }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { backend = "native-missing"; }
+        return $"soc={soc} hw={Android.OS.Build.Hardware} backend={backend}";
+    }
+
     public async Task<string> CompleteAsync(string model, IReadOnlyList<LocalLlmMessage> messages, CancellationToken ct)
     {
         if (!IsReady(model) || messages.Count == 0)
@@ -206,5 +218,8 @@ internal sealed class AndroidLocalLlm : ILocalLlmEngine, IDisposable
 
         [DllImport(Lib, EntryPoint = "huiyi_llm_cancel", CallingConvention = CallingConvention.Cdecl)]
         internal static extern void huiyi_llm_cancel(IntPtr handle);
+
+        [DllImport(Lib, EntryPoint = "huiyi_llm_backend", CallingConvention = CallingConvention.Cdecl)]
+        internal static extern IntPtr huiyi_llm_backend();
     }
 }

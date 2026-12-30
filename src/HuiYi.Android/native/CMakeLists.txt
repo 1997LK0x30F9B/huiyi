@@ -33,6 +33,8 @@ set(GGML_OPENCL OFF CACHE BOOL "" FORCE)
 
 add_subdirectory(${LLAMA_CPP_DIR} ${CMAKE_BINARY_DIR}/llama.cpp EXCLUDE_FROM_ALL)
 
+find_package(Threads REQUIRED)
+
 add_library(huiyi_llm SHARED huiyi_llm.cpp)
 target_include_directories(huiyi_llm PRIVATE
     ${LLAMA_CPP_DIR}/include
@@ -41,6 +43,6 @@ target_include_directories(huiyi_llm PRIVATE
 target_link_libraries(huiyi_llm PRIVATE mtmd llama ggml Threads::Threads)
 # Static libc++ and no NDK libc++_shared.so dependency: the .so is standalone inside the APK.
 target_link_options(huiyi_llm PRIVATE -nostdlib++ -Wl,--exclude-libs,ALL)
-target_link_libraries(huiyi_llm PRIVATE c++_static c++abi)
+target_link_libraries(huiyi_llm PRIVATE "-lc++_static" "-lc++abi")
 target_compile_features(huiyi_llm PRIVATE cxx_std_17)
 set_target_properties(huiyi_llm PROPERTIES CXX_VISIBILITY_PRESET hidden)

@@ -155,7 +155,7 @@ public sealed record ProviderPreset(
         // platform engine is installed (so desktops, which use Ollama, never offer it).
         new("local", "本机内置模型（离线）", "builtin", [], "",
             KeyOptional: true,
-            Hint: "在手机里离线运行 Qwen3.5 多模态小模型（0.8B 约 0.7 GB / 2B 约 1.9 GB，支持看会议截图），不用网络和 key；选好后点「获取模型列表」并下载本机模型。"),
+            Hint: "在手机里离线运行 Qwen3.5-2B 多模态（约 1.95 GB，支持看会议截图），不用网络和 key；选好后点「获取模型列表」并下载本机模型。"),
         new("custom", "自定义（OpenAI 兼容）", "", [], "",
             Hint: "任何兼容 OpenAI Chat Completions 的服务：填 Base URL、key 和模型名"),
     ];

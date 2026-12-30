@@ -21,11 +21,11 @@ public interface ILocalLlmEngine
 public static class LocalLlm
 {
     public const string PresetId = "local";
-    /// 0.8B: the one that always fits (weights ~0.5 GB, mmproj ~0.2 GB, ~1 GB peak while generating).
-    public const string Qwen35Small = "qwen3.5-0.8b";
-    /// 2B: better notes where the phone has the RAM (weights ~1.3 GB, mmproj ~0.7 GB).
+    /// 2B: the default — the best notes that still fit a phone (weights ~1.3 GB, mmproj ~0.7 GB).
     public const string Qwen35Medium = "qwen3.5-2b";
-    public static readonly string[] Models = [Qwen35Small, Qwen35Medium];
+    /// 0.8B: the light fallback where memory is tight (weights ~0.5 GB, mmproj ~0.2 GB).
+    public const string Qwen35Small = "qwen3.5-0.8b";
+    public static readonly string[] Models = [Qwen35Medium, Qwen35Small];
     public static ILocalLlmEngine? Engine { get; set; }
     public static bool Available => Engine != null;
     /// True when this platform can run models in-process and `model` is downloaded and ready.

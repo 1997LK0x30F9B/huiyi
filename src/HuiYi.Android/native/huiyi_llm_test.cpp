@@ -22,6 +22,17 @@ static void on_piece(const char * piece, void * user) {
     std::fflush(stdout);
 }
 
+static void rss_breakdown() {
+    FILE * f = std::fopen("/proc/self/status", "r");
+    if (!f) return;
+    char line[256];
+    while (std::fgets(line, sizeof(line), f)) {
+        if (std::strncmp(line, "VmRSS:", 6) == 0 || std::strncmp(line, "RssAnon:", 8) == 0 || std::strncmp(line, "RssFile:", 8) == 0)
+            std::printf("  %s", line);
+    }
+    std::fclose(f);
+}
+
 static long peak_rss_mb() {
     struct rusage ru{};
     getrusage(RUSAGE_SELF, &ru);
@@ -40,12 +51,14 @@ int main(int argc, char ** argv) {
         return 1;
     }
     std::printf("loaded, peak RSS %ld MB\n", peak_rss_mb());
+    rss_breakdown();
     const char * roles[] = {"system", "user"};
     const char * contents[] = {"你是一个会议助手，用简体中文回答，简洁准确。", argv[3]};
     std::string reply;
     const char * image = argc > 4 ? argv[4] : nullptr;
     int rc = huiyi_llm_chat(h, roles, contents, 2, image, 256, on_piece, &reply, err, sizeof(err));
     std::printf("\n-- rc=%d err=%s\n-- reply (%zu chars)\n-- peak RSS %ld MB\n", rc, err, reply.size(), peak_rss_mb());
+    rss_breakdown();
     huiyi_llm_close(h);
     return rc == 0 ? 0 : 1;
 }

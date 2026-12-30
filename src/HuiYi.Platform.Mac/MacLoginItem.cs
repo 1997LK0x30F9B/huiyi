@@ -8,7 +8,7 @@ namespace HuiYi;
 /// under the app's own name in System Settings › Login Items.
 public static class MacLoginItem
 {
-    public const string BundleId = "io.github.lingyichen.huiyi";
+    public const string BundleId = "io.github.lk0x30f9.huiyi";
     public static string PlistPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
         "Library", "LaunchAgents", BundleId + ".login.plist");
 

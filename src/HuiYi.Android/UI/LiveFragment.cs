@@ -30,7 +30,7 @@ using Uri = Android.Net.Uri;
 namespace HuiYi.App.UI;
 
 /// Meeting tab fragment hosting both the light pre-meeting Ready state and the dark live panel (#1B1E2B).
-[Register("io.github.lingyichen.huiyi.UI.LiveFragment")]
+[Register("io.github.lk0x30f9.huiyi.UI.LiveFragment")]
 public sealed class LiveFragment : Fragment
 {
     private const string StateShowNotes = "live_show_notes";

@@ -7,9 +7,9 @@
       android:shortcutShortLabel="@string/shortcut_start_meeting_short"
       android:shortcutLongLabel="@string/shortcut_start_meeting_long">
     <intent
-        android:action="io.github.lingyichen.huiyi.ACTION_START_MEETING"
-        android:targetPackage="io.github.lingyichen.huiyi"
-        android:targetClass="io.github.lingyichen.huiyi.MainActivity" />
+        android:action="io.github.lk0x30f9.huiyi.ACTION_START_MEETING"
+        android:targetPackage="io.github.lk0x30f9.huiyi"
+        android:targetClass="io.github.lk0x30f9.huiyi.MainActivity" />
   </shortcut>
 
   <shortcut
@@ -19,8 +19,8 @@
       android:shortcutShortLabel="@string/shortcut_records_short"
       android:shortcutLongLabel="@string/shortcut_records_long">
     <intent
-        android:action="io.github.lingyichen.huiyi.ACTION_OPEN_RECORDS"
-        android:targetPackage="io.github.lingyichen.huiyi"
-        android:targetClass="io.github.lingyichen.huiyi.MainActivity" />
+        android:action="io.github.lk0x30f9.huiyi.ACTION_OPEN_RECORDS"
+        android:targetPackage="io.github.lk0x30f9.huiyi"
+        android:targetClass="io.github.lk0x30f9.huiyi.MainActivity" />
   </shortcut>
 </shortcuts>

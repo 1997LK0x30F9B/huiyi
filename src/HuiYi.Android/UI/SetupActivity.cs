@@ -22,7 +22,7 @@ using HuiYi.Speech;
 namespace HuiYi.App.UI;
 
 /// 3-step first-run wizard: welcome and privacy -> on-device model download -> optional AI setup.
-[Register("io.github.lingyichen.huiyi.UI.SetupActivity")]
+[Register("io.github.lk0x30f9.huiyi.UI.SetupActivity")]
 public sealed class SetupActivity : AppCompatActivity
 {
     private const string StateStep = "setup_step";

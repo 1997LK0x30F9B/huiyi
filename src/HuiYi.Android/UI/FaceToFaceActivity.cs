@@ -24,14 +24,14 @@ namespace HuiYi.App.UI;
 /// 面对面翻译: two-person mobile translator supporting switchable Airy Slate Dialogue (C)
 /// and 180° Symmetrical Face-to-Face Split (A) modes over the same shared conversation state.
 [Activity(
-    Name = "io.github.lingyichen.huiyi.UI.FaceToFaceActivity",
+    Name = "io.github.lk0x30f9.huiyi.UI.FaceToFaceActivity",
     Exported = false,
     Theme = "@style/Theme.HuiYi",
     ConfigurationChanges = ConfigChanges.Orientation
         | ConfigChanges.ScreenSize
         | ConfigChanges.ScreenLayout
         | ConfigChanges.SmallestScreenSize)]
-[Register("io.github.lingyichen.huiyi.UI.FaceToFaceActivity")]
+[Register("io.github.lk0x30f9.huiyi.UI.FaceToFaceActivity")]
 public sealed class FaceToFaceActivity : AppCompatActivity
 {
     private static int ColorInk => AppColors.Ink();

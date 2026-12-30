@@ -16,7 +16,7 @@ namespace HuiYi.App.Platform;
 /// Two-phase foreground service protecting live microphone capture (TypeMicrophone) and seamlessly
 /// transitioning into post-processing (TypeMediaProcessing / TypeDataSync) until MeetingRedo and
 /// final AI notes finish, plus a reusable background task channel for local media import.
-[Register("io.github.lingyichen.huiyi.Platform.MeetingForegroundService")]
+[Register("io.github.lk0x30f9.huiyi.Platform.MeetingForegroundService")]
 public sealed class MeetingForegroundService : Service
 {
     public const string ChannelId = "huiyi_meeting_channel";
@@ -28,12 +28,12 @@ public sealed class MeetingForegroundService : Service
     private const int RequestCodeTogglePause = 103;
     private const long WakeLockTimeoutMs = 8L * 60 * 60 * 1000;
 
-    private const string ActionStartRecording = "io.github.lingyichen.huiyi.action.START_RECORDING";
-    private const string ActionStopRecording = "io.github.lingyichen.huiyi.action.STOP_RECORDING";
-    private const string ActionTogglePause = "io.github.lingyichen.huiyi.action.TOGGLE_PAUSE";
-    private const string ActionRunBackgroundTask = "io.github.lingyichen.huiyi.action.RUN_BACKGROUND_TASK";
-    private const string ActionCancelBackgroundTask = "io.github.lingyichen.huiyi.action.CANCEL_BACKGROUND_TASK";
-    private const string ExtraForegroundStart = "io.github.lingyichen.huiyi.extra.FOREGROUND_START";
+    private const string ActionStartRecording = "io.github.lk0x30f9.huiyi.action.START_RECORDING";
+    private const string ActionStopRecording = "io.github.lk0x30f9.huiyi.action.STOP_RECORDING";
+    private const string ActionTogglePause = "io.github.lk0x30f9.huiyi.action.TOGGLE_PAUSE";
+    private const string ActionRunBackgroundTask = "io.github.lk0x30f9.huiyi.action.RUN_BACKGROUND_TASK";
+    private const string ActionCancelBackgroundTask = "io.github.lk0x30f9.huiyi.action.CANCEL_BACKGROUND_TASK";
+    private const string ExtraForegroundStart = "io.github.lk0x30f9.huiyi.extra.FOREGROUND_START";
     private const string WakeLockTag = "HuiYi::MeetingForegroundWakeLock";
 
     private enum ServicePhase

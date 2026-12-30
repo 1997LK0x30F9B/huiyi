@@ -32,14 +32,14 @@ namespace HuiYi.App.UI;
 /// Full glossary manager: global correction/AI-check toggles, SAF TSV import/export,
 /// group filtering with per-group template scoping, term CRUD, and live "Try It" verification.
 [Activity(
-    Name = "io.github.lingyichen.huiyi.UI.GlossaryActivity",
+    Name = "io.github.lk0x30f9.huiyi.UI.GlossaryActivity",
     Exported = false,
     Theme = "@style/Theme.HuiYi",
     ConfigurationChanges = ConfigChanges.Orientation
         | ConfigChanges.ScreenSize
         | ConfigChanges.ScreenLayout
         | ConfigChanges.SmallestScreenSize)]
-[Register("io.github.lingyichen.huiyi.UI.GlossaryActivity")]
+[Register("io.github.lk0x30f9.huiyi.UI.GlossaryActivity")]
 public sealed class GlossaryActivity : AppCompatActivity
 {
     public const string ExtraProjectId = "project_id";

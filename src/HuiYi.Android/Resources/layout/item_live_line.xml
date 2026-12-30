@@ -76,7 +76,7 @@
           android:textSize="15sp" />
     </LinearLayout>
 
-    <io.github.lingyichen.huiyi.UI.GlossaryTextView
+    <io.github.lk0x30f9.huiyi.UI.GlossaryTextView
         android:id="@+id/lineSrcText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

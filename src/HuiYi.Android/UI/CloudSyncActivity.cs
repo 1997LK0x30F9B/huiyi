@@ -27,14 +27,14 @@ namespace HuiYi.App.UI;
 /// Configures WebDAV and S3-compatible object storage sync (Nutstore, NAS, Aliyun OSS, Tencent COS, Cloudflare R2, S3/MinIO),
 /// optional E2EE passphrase, connection testing, and manual sync.
 [Activity(
-    Name = "io.github.lingyichen.huiyi.UI.CloudSyncActivity",
+    Name = "io.github.lk0x30f9.huiyi.UI.CloudSyncActivity",
     Exported = false,
     Theme = "@style/Theme.HuiYi",
     ConfigurationChanges = ConfigChanges.Orientation
         | ConfigChanges.ScreenSize
         | ConfigChanges.ScreenLayout
         | ConfigChanges.SmallestScreenSize)]
-[Register("io.github.lingyichen.huiyi.UI.CloudSyncActivity")]
+[Register("io.github.lk0x30f9.huiyi.UI.CloudSyncActivity")]
 public sealed class CloudSyncActivity : AppCompatActivity
 {
     private static int ColorInk => AppColors.Ink();

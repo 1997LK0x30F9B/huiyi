@@ -22,7 +22,7 @@ using Fragment = AndroidX.Fragment.App.Fragment;
 namespace HuiYi.App;
 
 [Activity(
-    Name = "io.github.lingyichen.huiyi.MainActivity",
+    Name = "io.github.lk0x30f9.huiyi.MainActivity",
     MainLauncher = true,
     Exported = true,
     LaunchMode = LaunchMode.SingleTask,
@@ -43,8 +43,8 @@ namespace HuiYi.App;
 [MetaData("android.app.shortcuts", Resource = "@xml/shortcuts")]
 public sealed class MainActivity : AppCompatActivity
 {
-    public const string ActionStartMeeting = "io.github.lingyichen.huiyi.ACTION_START_MEETING";
-    public const string ActionOpenRecords = "io.github.lingyichen.huiyi.ACTION_OPEN_RECORDS";
+    public const string ActionStartMeeting = "io.github.lk0x30f9.huiyi.ACTION_START_MEETING";
+    public const string ActionOpenRecords = "io.github.lk0x30f9.huiyi.ACTION_OPEN_RECORDS";
 
     private const string StateSelectedTab = "selected_tab";
     private const string StateSetupLaunched = "setup_launched";

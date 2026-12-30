@@ -18,7 +18,7 @@ using Fragment = AndroidX.Fragment.App.Fragment;
 namespace HuiYi.App.UI;
 
 /// Settings tab: AI providers, templates, glossary entry, languages/translators, meeting behavior, and system tools.
-[Register("io.github.lingyichen.huiyi.UI.SettingsFragment")]
+[Register("io.github.lk0x30f9.huiyi.UI.SettingsFragment")]
 public sealed class SettingsFragment : Fragment
 {
     private static int ColorInk => AppColors.Ink();

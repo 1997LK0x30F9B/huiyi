@@ -11,7 +11,7 @@
     <RootNamespace>HuiYi.App</RootNamespace>
     <AssemblyName>HuiYi.Android</AssemblyName>
 
-    <ApplicationId>io.github.lingyichen.huiyi</ApplicationId>
+    <ApplicationId>io.github.lk0x30f9.huiyi</ApplicationId>
     <ApplicationTitle>会译</ApplicationTitle>
     <ApplicationVersion>812</ApplicationVersion>
     <ApplicationDisplayVersion>0.8.12</ApplicationDisplayVersion>

@@ -10,7 +10,7 @@ namespace HuiYi.App.Platform;
 /// immediately (or returns to the live meeting screen while listening), alongside a direct button
 /// for meeting records.
 [BroadcastReceiver(
-    Name = "io.github.lingyichen.huiyi.Platform.QuickRecordWidgetProvider",
+    Name = "io.github.lk0x30f9.huiyi.Platform.QuickRecordWidgetProvider",
     Exported = true,
     Label = "@string/widget_quick_record_name")]
 [IntentFilter([AppWidgetManager.ActionAppwidgetUpdate])]

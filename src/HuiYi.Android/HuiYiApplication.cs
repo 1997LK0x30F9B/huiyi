@@ -7,7 +7,7 @@ using HuiYi.Localization;
 
 namespace HuiYi.App;
 
-[Application(Name = "io.github.lingyichen.huiyi.HuiYiApplication")]
+[Application(Name = "io.github.lk0x30f9.huiyi.HuiYiApplication")]
 public sealed class HuiYiApplication : Application
 {
     public static AndroidAppModel CurrentModel { get; private set; } = null!;

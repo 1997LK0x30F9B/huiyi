@@ -4,7 +4,7 @@ namespace HuiYi;
 /// `service` (the app's bundle id), readable only on this Mac. The Mac's DpapiKeyStore.
 public sealed class KeychainKeyStore(string service = KeychainKeyStore.DefaultService) : IKeyStore
 {
-    public const string DefaultService = "io.github.lingyichen.huiyi";
+    public const string DefaultService = "io.github.lk0x30f9.huiyi";
 
     public string Service { get; } = service;
 

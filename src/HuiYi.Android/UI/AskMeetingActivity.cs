@@ -20,7 +20,7 @@ namespace HuiYi.App.UI;
 
 /// Interactive AI Q&amp;A screen over a single meeting or across all meetings in the same group.
 [Activity(
-    Name = "io.github.lingyichen.huiyi.UI.AskMeetingActivity",
+    Name = "io.github.lk0x30f9.huiyi.UI.AskMeetingActivity",
     Exported = false,
     Theme = "@style/Theme.HuiYi",
     WindowSoftInputMode = SoftInput.AdjustResize,
@@ -28,7 +28,7 @@ namespace HuiYi.App.UI;
         | ConfigChanges.ScreenSize
         | ConfigChanges.ScreenLayout
         | ConfigChanges.SmallestScreenSize)]
-[Register("io.github.lingyichen.huiyi.UI.AskMeetingActivity")]
+[Register("io.github.lk0x30f9.huiyi.UI.AskMeetingActivity")]
 public sealed class AskMeetingActivity : AppCompatActivity
 {
     private const string ExtraSessionId = "session_id";

@@ -38,14 +38,14 @@ namespace HuiYi.App.UI;
 /// Meeting detail screen: bilingual transcript with glossary marks and search navigation,
 /// card-based meeting notes, inline speaker renaming/merging, and multi-format export sharing.
 [Activity(
-    Name = "io.github.lingyichen.huiyi.UI.SessionDetailActivity",
+    Name = "io.github.lk0x30f9.huiyi.UI.SessionDetailActivity",
     Exported = false,
     Theme = "@style/Theme.HuiYi",
     ConfigurationChanges = ConfigChanges.Orientation
         | ConfigChanges.ScreenSize
         | ConfigChanges.ScreenLayout
         | ConfigChanges.SmallestScreenSize)]
-[Register("io.github.lingyichen.huiyi.UI.SessionDetailActivity")]
+[Register("io.github.lk0x30f9.huiyi.UI.SessionDetailActivity")]
 public sealed partial class SessionDetailActivity : AppCompatActivity
 {
     public const string ExtraSessionId = "session_id";

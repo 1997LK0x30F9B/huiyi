@@ -12,7 +12,7 @@ namespace HuiYi.App.UI;
 
 /// TextView that highlights glossary-corrected phrases with an indigo dashed underline matching desktop SelectableText,
 /// and optionally highlights search matches in yellow/indigo.
-[Register("io.github.lingyichen.huiyi.UI.GlossaryTextView")]
+[Register("io.github.lk0x30f9.huiyi.UI.GlossaryTextView")]
 public sealed class GlossaryTextView : AppCompatTextView
 {
     internal static readonly Color SearchPassiveBg = Color.Rgb(0xFF, 0xEC, 0x8B);

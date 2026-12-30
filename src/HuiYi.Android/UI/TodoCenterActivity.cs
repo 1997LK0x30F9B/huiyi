@@ -23,14 +23,14 @@ namespace HuiYi.App.UI;
 
 /// Cross-meeting action item center on Android: toggle completion, jump to source meeting, and export .ics calendar.
 [Activity(
-    Name = "io.github.lingyichen.huiyi.UI.TodoCenterActivity",
+    Name = "io.github.lk0x30f9.huiyi.UI.TodoCenterActivity",
     Exported = false,
     Theme = "@style/Theme.HuiYi",
     ConfigurationChanges = ConfigChanges.Orientation
         | ConfigChanges.ScreenSize
         | ConfigChanges.ScreenLayout
         | ConfigChanges.SmallestScreenSize)]
-[Register("io.github.lingyichen.huiyi.UI.TodoCenterActivity")]
+[Register("io.github.lk0x30f9.huiyi.UI.TodoCenterActivity")]
 public sealed class TodoCenterActivity : AppCompatActivity
 {
     private int ColorInk => AppColors.Ink(this);

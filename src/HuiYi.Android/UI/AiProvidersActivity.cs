@@ -24,14 +24,14 @@ namespace HuiYi.App.UI;
 
 /// Manages configured OpenAI-compatible AI providers, encrypted API keys, model discovery, and live verification.
 [Activity(
-    Name = "io.github.lingyichen.huiyi.UI.AiProvidersActivity",
+    Name = "io.github.lk0x30f9.huiyi.UI.AiProvidersActivity",
     Exported = false,
     Theme = "@style/Theme.HuiYi",
     ConfigurationChanges = ConfigChanges.Orientation
         | ConfigChanges.ScreenSize
         | ConfigChanges.ScreenLayout
         | ConfigChanges.SmallestScreenSize)]
-[Register("io.github.lingyichen.huiyi.UI.AiProvidersActivity")]
+[Register("io.github.lk0x30f9.huiyi.UI.AiProvidersActivity")]
 public sealed class AiProvidersActivity : AppCompatActivity
 {
     private static int ColorInk => AppColors.Ink();

@@ -34,7 +34,7 @@ namespace HuiYi.App.UI;
 
 /// Meeting library tab: full-text search, archive scope filtering, custom groups,
 /// SAF session package import (.zip/.json), and reserved audio/video import entry point.
-[Register("io.github.lingyichen.huiyi.UI.RecordsFragment")]
+[Register("io.github.lk0x30f9.huiyi.UI.RecordsFragment")]
 public sealed class RecordsFragment : Fragment
 {
     private const string StateScope = "records_scope";

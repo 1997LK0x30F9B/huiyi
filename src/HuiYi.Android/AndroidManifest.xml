@@ -23,42 +23,42 @@
       android:theme="@style/Theme.HuiYi">
 
     <activity
-        android:name="io.github.lingyichen.huiyi.UI.SetupActivity"
+        android:name="io.github.lk0x30f9.huiyi.UI.SetupActivity"
         android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
         android:exported="false"
         android:theme="@style/Theme.HuiYi"
         android:windowSoftInputMode="adjustResize" />
 
     <activity
-        android:name="io.github.lingyichen.huiyi.UI.SessionDetailActivity"
+        android:name="io.github.lk0x30f9.huiyi.UI.SessionDetailActivity"
         android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
         android:exported="false"
         android:theme="@style/Theme.HuiYi"
         android:windowSoftInputMode="adjustResize" />
 
     <activity
-        android:name="io.github.lingyichen.huiyi.UI.TemplatesActivity"
+        android:name="io.github.lk0x30f9.huiyi.UI.TemplatesActivity"
         android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
         android:exported="false"
         android:theme="@style/Theme.HuiYi"
         android:windowSoftInputMode="adjustResize" />
 
     <activity
-        android:name="io.github.lingyichen.huiyi.UI.AiProvidersActivity"
+        android:name="io.github.lk0x30f9.huiyi.UI.AiProvidersActivity"
         android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
         android:exported="false"
         android:theme="@style/Theme.HuiYi"
         android:windowSoftInputMode="adjustResize" />
 
     <activity
-        android:name="io.github.lingyichen.huiyi.UI.GlossaryActivity"
+        android:name="io.github.lk0x30f9.huiyi.UI.GlossaryActivity"
         android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
         android:exported="false"
         android:theme="@style/Theme.HuiYi"
         android:windowSoftInputMode="adjustResize" />
 
     <service
-        android:name="io.github.lingyichen.huiyi.Platform.MeetingForegroundService"
+        android:name="io.github.lk0x30f9.huiyi.Platform.MeetingForegroundService"
         android:exported="false"
         android:foregroundServiceType="microphone|dataSync|mediaProcessing" />
 

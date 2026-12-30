@@ -28,14 +28,14 @@ namespace HuiYi.App.UI;
 /// Meeting notes template center: browse all 15 built-in templates by category, inspect
 /// sections/toggles, set default template, and create/copy/edit/delete custom templates.
 [Activity(
-    Name = "io.github.lingyichen.huiyi.UI.TemplatesActivity",
+    Name = "io.github.lk0x30f9.huiyi.UI.TemplatesActivity",
     Exported = false,
     Theme = "@style/Theme.HuiYi",
     ConfigurationChanges = ConfigChanges.Orientation
         | ConfigChanges.ScreenSize
         | ConfigChanges.ScreenLayout
         | ConfigChanges.SmallestScreenSize)]
-[Register("io.github.lingyichen.huiyi.UI.TemplatesActivity")]
+[Register("io.github.lk0x30f9.huiyi.UI.TemplatesActivity")]
 public sealed class TemplatesActivity : AppCompatActivity
 {
     private const string StateIsEditing = "templates_is_editing";

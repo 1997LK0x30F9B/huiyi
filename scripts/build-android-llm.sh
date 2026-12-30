@@ -29,6 +29,14 @@ fi
 git -C "$WORK/llama.cpp" fetch --depth 1 origin "$LLAMA_REF"
 git -C "$WORK/llama.cpp" checkout --detach FETCH_HEAD
 
+# ggml-vulkan needs the Vulkan *C++* headers (<vulkan/vulkan.hpp>) and vk_video/*, which the NDK
+# sysroot does not ship: copy them from the Khronos headers into the sysroot (once).
+if [ ! -d "$WORK/vulkan-headers/include/vulkan" ]; then
+  git clone --depth 1 https://github.com/KhronosGroup/Vulkan-Headers.git "$WORK/vulkan-headers"
+fi
+SYSROOT="$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/sysroot | head -1)"
+cp -r "$WORK/vulkan-headers/include/vulkan" "$WORK/vulkan-headers/include/vk_video" "$SYSROOT/usr/include/"
+
 for abi in $ABIS; do
   build="$WORK/build-$abi"
   echo "== building libhuiyi_llm.so for $abi"
@@ -36,6 +44,7 @@ for abi in $ABIS; do
     -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
     -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-26 \
     -DLLAMA_CPP_DIR="$WORK/llama.cpp" \
+    -DGGML_VULKAN=ON -DGGML_OPENCL=OFF -DMTMD_VIDEO=OFF -DLLAMA_SUBPROCESS=OFF \
     -DCMAKE_BUILD_TYPE=Release
   cmake --build "$build" --target huiyi_llm
   mkdir -p "$ROOT/src/HuiYi.Android/lib/$abi"

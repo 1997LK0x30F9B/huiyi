@@ -15,6 +15,8 @@ LLAMA_REF="${LLAMA_REF:-b13810}"
 NDK="${ANDROID_NDK_ROOT:-${ANDROID_NDK_HOME:-}}"
 WORK="${WORK:-${TMPDIR:-/tmp}/huiyi-llm-build}"
 ABIS="${ABIS:-arm64-v8a}"
+# Vulkan 1.1 entry points (vkGetPhysicalDeviceFeatures2 ...) are only in the API 28+ stub.
+ANDROID_API="${ANDROID_API:-28}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SHIM="$ROOT/src/HuiYi.Android/native"
 
@@ -42,7 +44,7 @@ for abi in $ABIS; do
   echo "== building libhuiyi_llm.so for $abi"
   cmake -S "$SHIM" -B "$build" -G Ninja \
     -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
-    -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-26 \
+    -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-${ANDROID_API:-28} \
     -DLLAMA_CPP_DIR="$WORK/llama.cpp" \
     -DGGML_VULKAN=ON -DGGML_OPENCL=OFF -DMTMD_VIDEO=OFF -DLLAMA_SUBPROCESS=OFF \
     -DCMAKE_BUILD_TYPE=Release

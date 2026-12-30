@@ -25,9 +25,7 @@ internal sealed class AndroidLocalLlm : ILocalLlmEngine, IDisposable
     /// What this phone can actually accelerate with, for the debug log: SoC and the llama.cpp backend.
     public static string DescribeAccelerator()
     {
-        var soc = OperatingSystem.IsAndroidVersionAtLeast(31)
-            ? $"{Android.OS.Build.SOC_MANUFACTURER}/{Android.OS.Build.SOC_MODEL}"
-            : Android.OS.Build.Hardware;
+        var soc = $"{Android.OS.Build.Manufacturer}/{Android.OS.Build.Model}/{Android.OS.Build.Board}";
         string backend;
         try { backend = Marshal.PtrToStringUTF8(Native.huiyi_llm_backend()) ?? "cpu"; }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { backend = "native-missing"; }

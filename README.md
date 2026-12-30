@@ -139,7 +139,7 @@ With **Soniox Live** selected, **Import media** also uses Soniox for files you p
 ### Android (8.0+)
 
 1. Install [**HuiYi-Android-arm64.apk**](https://github.com/LingyiChen-AI/huiyi/releases/latest/download/HuiYi-Android-arm64.apk) (or `HuiYi-Android-x64.apk` for x86_64 tablets/emulators).
-2. Designed for in-person meetings, face-to-face bilingual conversations, lectures, and local audio/video import (via MediaCodec or OS Share sheet).
+2. Designed for in-person meetings, face-to-face bilingual conversations, lectures, and local audio/video import (pick a file from the meeting tab or the records tab, via MediaCodec, or share it to HuiYi).
 3. Scan the encrypted 6-digit PIN QR code generated on your macOS/Windows desktop to import AI &amp; cloud sync configs in one tap.
 
 > **Android OS Note**: Due to Android audio isolation restrictions, Android captures via 48 kHz microphone and does not include desktop-only internal VoIP loopback capture or virtual-mic speak-back.

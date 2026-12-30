@@ -860,6 +860,22 @@
           app:strokeColor="@color/huiyi_primary"
           app:strokeWidth="1dp" />
 
+      <!-- 导入本地录音: transcribe a recording already on the phone instead of listening live. -->
+      <com.google.android.material.button.MaterialButton
+          android:id="@+id/readyImportLocalBtn"
+          style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="10dp"
+          android:minHeight="50dp"
+          android:text="导入本地录音"
+          android:textAllCaps="false"
+          android:textColor="@color/huiyi_primary"
+          android:textSize="15sp"
+          app:cornerRadius="16dp"
+          app:strokeColor="@color/huiyi_primary_border"
+          app:strokeWidth="1dp" />
+
       <TextView
           android:id="@+id/readyPrivacyHint"
           android:layout_width="match_parent"

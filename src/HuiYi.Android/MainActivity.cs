@@ -118,9 +118,9 @@ public sealed class MainActivity : AppCompatActivity
         }
         CoordinateChrome();
         RunKeyStoreSelfTestOnce();
-        Log.Debug($"main: ready models={(Model.Models.Ready ? "ready" : "missing")} ai={Model.Ai.State}");
+        Log.Debug($"main: ready models={(Model.ModelsReady ? "ready" : "missing")} ai={Model.Ai.State}");
 
-        if (!setupLaunched && (!Model.Settings.OnboardingDone || !Model.Models.Ready))
+        if (!setupLaunched && (!Model.Settings.OnboardingDone || !Model.ModelsReady))
         {
             setupLaunched = true;
             OpenSetup();
@@ -160,7 +160,7 @@ public sealed class MainActivity : AppCompatActivity
             intent?.SetAction(null);
             SelectTab(Resource.Id.nav_meeting);
             if (Model.IsListening) return;
-            if (!Model.Settings.OnboardingDone || !Model.Models.Ready)
+            if (!Model.Settings.OnboardingDone || !Model.ModelsReady)
             {
                 if (!setupLaunched)
                 {
@@ -184,6 +184,27 @@ public sealed class MainActivity : AppCompatActivity
         {
             HandleIncomingMediaIntent(intent!);
         }
+    }
+
+    /// 「导入本地录音」 on the meeting tab: switch to the records tab and open the local file picker,
+    /// so a recording already on the phone can be transcribed and summarised without listening live.
+    public void OpenLocalRecordingImport()
+    {
+        if (Model.IsListening)
+        {
+            Model.Say(L.T("请先结束当前会议再导入音视频"));
+            return;
+        }
+        SelectTab(Resource.Id.nav_records);
+        if (SupportFragmentManager.FindFragmentById(Resource.Id.tabContainer) is not RecordsFragment)
+        {
+            currentTabId = Resource.Id.nav_records;
+            ShowTab(Resource.Id.nav_records);
+            CoordinateChrome();
+        }
+        SupportFragmentManager.ExecutePendingTransactions();
+        if (SupportFragmentManager.FindFragmentById(Resource.Id.tabContainer) is RecordsFragment records)
+            records.BeginLocalMediaImport();
     }
 
     private void HandleIncomingMediaIntent(Intent intent)
@@ -212,7 +233,7 @@ public sealed class MainActivity : AppCompatActivity
                 return;
             }
 
-            if (!Model.Settings.OnboardingDone || !Model.Models.Ready)
+            if (!Model.Settings.OnboardingDone || !Model.ModelsReady)
             {
                 Model.Say(L.T("请先完成识别模型下载"));
                 if (!setupLaunched)
@@ -241,7 +262,7 @@ public sealed class MainActivity : AppCompatActivity
             return;
         }
 
-        if (!Model.Settings.OnboardingDone || !Model.Models.Ready)
+        if (!Model.Settings.OnboardingDone || !Model.ModelsReady)
         {
             Model.Say(L.T("请先完成识别模型下载"));
             if (!setupLaunched)

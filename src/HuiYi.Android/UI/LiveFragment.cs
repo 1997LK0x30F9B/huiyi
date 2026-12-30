@@ -115,6 +115,7 @@ public sealed class LiveFragment : Fragment
     private Spinner? readyProjectSpinner;
     private MaterialButton? readyStartBtn;
     private MaterialButton? readyFaceToFaceBtn;
+    private MaterialButton? readyImportLocalBtn;
     private TextView? readyPrivacyHint;
 
     // Active meeting views
@@ -317,6 +318,7 @@ public sealed class LiveFragment : Fragment
         projectOptionsKey = null;
         readyStartBtn = null;
         readyFaceToFaceBtn = null;
+        readyImportLocalBtn = null;
         readyPrivacyHint = null;
 
         activeView = null;
@@ -416,6 +418,7 @@ public sealed class LiveFragment : Fragment
         readyProjectSpinner = root.FindViewById<Spinner>(Resource.Id.readyProjectSpinner);
         readyStartBtn = root.FindViewById<MaterialButton>(Resource.Id.readyStartBtn);
         readyFaceToFaceBtn = root.FindViewById<MaterialButton>(Resource.Id.readyFaceToFaceBtn);
+        readyImportLocalBtn = root.FindViewById<MaterialButton>(Resource.Id.readyImportLocalBtn);
         readyPrivacyHint = root.FindViewById<TextView>(Resource.Id.readyPrivacyHint);
 
         activeView = root.FindViewById<View>(Resource.Id.liveActiveView);
@@ -624,6 +627,8 @@ public sealed class LiveFragment : Fragment
             {
                 if (Context is { } ctx) StartActivity(FaceToFaceActivity.CreateIntent(ctx));
             };
+        if (readyImportLocalBtn != null)
+            readyImportLocalBtn.Click += (_, _) => (Activity as MainActivity)?.OpenLocalRecordingImport();
 
         if (liveTranslatePill != null)
             liveTranslatePill.Click += (_, _) => Model.SetTranslation(!Model.Settings.TranslationOn);
@@ -1040,6 +1045,11 @@ public sealed class LiveFragment : Fragment
             {
                 readyFaceToFaceBtn.Text = L.T("面对面翻译");
                 readyFaceToFaceBtn.Enabled = !startingMeeting;
+            }
+            if (readyImportLocalBtn != null)
+            {
+                readyImportLocalBtn.Text = L.T("导入本地录音");
+                readyImportLocalBtn.Enabled = !startingMeeting;
             }
         }
         if (readyPrivacyHint != null)

@@ -5051,6 +5051,9 @@ D:\Apps\HuiYi など、別の場所を選んでください。</value>
   <data name="正在播报译文…" xml:space="preserve">
     <value>訳文を読み上げ中…</value>
   </data>
+  <data name="导入本地录音" xml:space="preserve">
+    <value>ローカル録音を取り込む</value>
+  </data>
   <data name="面对面翻译" xml:space="preserve">
     <value>対面翻訳</value>
   </data>

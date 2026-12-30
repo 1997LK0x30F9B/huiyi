@@ -1867,6 +1867,9 @@ public sealed class RecordsFragment : Fragment
         LaunchImportMediaFlow();
     }
 
+    /// Opens the system picker for a local audio/video file; used by 「导入本地录音」 on the meeting tab.
+    public void BeginLocalMediaImport() => LaunchImportMediaFlow();
+
     private void LaunchImportMediaFlow()
     {
         if (!CheckCanImportMedia() || importMediaLauncher == null) return;
@@ -1874,7 +1877,9 @@ public sealed class RecordsFragment : Fragment
         var intent = new Intent(Intent.ActionOpenDocument);
         intent.AddCategory(Intent.CategoryOpenable);
         intent.SetType("*/*");
-        intent.PutExtra(Intent.ExtraMimeTypes, new[] { "audio/*", "video/*" });
+        // audio/video first, and any file as a fallback: recorders on some ROMs store their .m4a/.amr
+        // files without an audio MIME type, and a strict filter would hide them from the picker.
+        intent.PutExtra(Intent.ExtraMimeTypes, new[] { "audio/*", "video/*", "*/*" });
 
         try
         {

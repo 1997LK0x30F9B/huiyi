@@ -5051,6 +5051,9 @@ Tap a bubble to hear it again.</value>
   <data name="正在播报译文…" xml:space="preserve">
     <value>Speaking the translation…</value>
   </data>
+  <data name="导入本地录音" xml:space="preserve">
+    <value>Import local recording</value>
+  </data>
   <data name="面对面翻译" xml:space="preserve">
     <value>Face-to-face translation</value>
   </data>

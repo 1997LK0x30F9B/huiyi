@@ -21,7 +21,7 @@ public static class MediaImport
         ArgumentNullException.ThrowIfNull(source);
         token.ThrowIfCancellationRequested();
         if (duration <= 0 && !allowUnknownDuration) throw new MediaImportException(MediaFailure.NoAudioTrack);
-        using var prints = distinguishVoices ? new Voiceprints(models) : null;
+        using var prints = distinguishVoices ? OpenVoiceprints(models) : null;
         var tagger = new SpeakerTagger(() => prints);
         var result = new Session
         {
@@ -98,6 +98,19 @@ public static class MediaImport
         audioTap?.Complete();
         progress?.Report(1);
         return result;
+    }
+
+    /// Voiceprints are optional for an import: live listening already treats a missing or unreadable
+    /// speaker model as "lines stay unlabelled", and an import must not fail over it either (mobile
+    /// installs that use Remote ASR or Soniox only ever download the small VAD model).
+    private static Voiceprints? OpenVoiceprints(ModelStore models)
+    {
+        try { return new Voiceprints(models); }
+        catch (Exception ex)
+        {
+            Log.Debug($"import: voiceprint model unavailable ({ex.GetType().Name})");
+            return null;
+        }
     }
 
     /// Computes final imported meeting duration from actual decoded audio and speech timestamps

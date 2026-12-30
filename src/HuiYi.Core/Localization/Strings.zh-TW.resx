@@ -5051,6 +5051,9 @@
   <data name="正在播报译文…" xml:space="preserve">
     <value>正在播報譯文…</value>
   </data>
+  <data name="导入本地录音" xml:space="preserve">
+    <value>匯入本機錄音</value>
+  </data>
   <data name="面对面翻译" xml:space="preserve">
     <value>面對面翻譯</value>
   </data>

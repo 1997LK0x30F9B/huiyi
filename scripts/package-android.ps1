@@ -245,7 +245,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 [xml]$projXml = Get-Content $proj
 $appId = ($projXml.Project.PropertyGroup | Where-Object { $_.ApplicationId } | Select-Object -First 1).ApplicationId
-if (-not $appId) { $appId = "io.github.lingyichen.huiyi" }
+if (-not $appId) { $appId = "io.github.lk0x30f9.huiyi" }
 
 New-Item -ItemType Directory -Force $artifacts | Out-Null
 

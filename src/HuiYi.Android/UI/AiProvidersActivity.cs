@@ -1056,7 +1056,7 @@ public sealed class AiProvidersActivity : AppCompatActivity
 
     private void ShowPresetPickerDialog(string selectedPresetId, Action<ProviderPreset> onPicked)
     {
-        var presets = ProviderPreset.All;
+        var presets = ProviderPreset.Selectable;
         var names = presets.Select(p => L.T(p.Name)).ToArray();
         var checkedIndex = Array.FindIndex(presets, p => p.Id == selectedPresetId);
         if (checkedIndex < 0) checkedIndex = 0;

@@ -1055,7 +1055,7 @@ public sealed partial class SettingsWindow : Window
         var current = Panel(Overline(L.T("当前使用")), new DockPanel { Children = { add, activeBox } }, keyState,
             Helper(L.T("用于会议纪要、整句翻译和识别发言人姓名。可以添加多个，随时切换；不设置也能用，只是没有 AI 纪要，整句翻译改用免费翻译。")));
 
-        presetBox = Combo(ProviderPreset.All.Select(p => (p.Id, L.T(p.Name))), "", _ => PresetChanged(), 280);
+        presetBox = Combo(ProviderPreset.Selectable.Select(p => (p.Id, L.T(p.Name))), "", _ => PresetChanged(), 280);
         presetBox.MaxDropDownHeight = 420;
         presetHint = new TextBlock { Classes = { "helper" }, Margin = new Thickness(0, 4, 0, 4) };
         nameBox = new TextBox { Width = 280 };

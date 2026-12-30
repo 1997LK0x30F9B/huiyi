@@ -74,7 +74,7 @@ public partial class SettingsWindow : Window
         Capturable.IsChecked = s.HideFromCaptures;
         RenderFrom();
 
-        Fill(PresetBox, ProviderPreset.All.Select(p => (p.Id, L.T(p.Name))).ToArray(), "");
+        Fill(PresetBox, ProviderPreset.Selectable.Select(p => (p.Id, L.T(p.Name))).ToArray(), "");
         FillTemplates();
         Fill(NotesLangBox, [("auto", L.T("跟字幕一致")), .. Languages.Target.Select(l => (l.Code, l.Name))], s.NotesLanguage);
 
@@ -271,7 +271,7 @@ public partial class SettingsWindow : Window
         FillMics();
         FillTemplates();
         var preset = TagOf(PresetBox);
-        Fill(PresetBox, ProviderPreset.All.Select(p => (p.Id, L.T(p.Name))).ToArray(), preset);
+        Fill(PresetBox, ProviderPreset.Selectable.Select(p => (p.Id, L.T(p.Name))).ToArray(), preset);
         RenderUpdates();
         RenderVoices();
         RenderVoiceClone();

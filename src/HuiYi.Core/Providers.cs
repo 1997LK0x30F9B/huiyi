@@ -76,6 +76,10 @@ public sealed record ProviderPreset(
     string? Hint = null,
     string? DefaultApiPath = null)
 {
+    /// Platforms offered in pickers: the built-in local model only where the platform can run it.
+    public static ProviderPreset[] Selectable =>
+        Array.FindAll(All, p => p.Id != LocalLlm.PresetId || LocalLlm.Available);
+
     /// Ling's gateway answers fact-like prompts with a search essay; its replies are checked for that.
     public bool ChecksHijack => Id == "ling";
     /// Ming's voices (natural speech for speak-back) come with an Ant Ling key only.
@@ -146,6 +150,12 @@ public sealed record ProviderPreset(
         new("ollama", "本地 Ollama", "http://localhost:11434/v1", [], "https://ollama.com/download",
             KeyOptional: true, DefaultApiPath: "/v1",
             Hint: "支持本机或局域网 Ollama。填写 http://localhost:11434 或自己的服务 URL，自动补全 /v1；点「获取模型列表」选择已下载的模型。"),
+        // Runs inside the app (llama.cpp, Android only): no server, no key, no network.
+        // No suggested models: its list comes from `LocalLlm.Models`, and it only appears once a
+        // platform engine is installed (so desktops, which use Ollama, never offer it).
+        new("local", "本机内置模型（离线）", "builtin", [], "",
+            KeyOptional: true,
+            Hint: "在手机里离线运行 Qwen3-VL-2B（约 1.55 GB，支持看会议截图），不用网络和 key；选好后点「获取模型列表」并下载本机模型。"),
         new("custom", "自定义（OpenAI 兼容）", "", [], "",
             Hint: "任何兼容 OpenAI Chat Completions 的服务：填 Base URL、key 和模型名"),
     ];

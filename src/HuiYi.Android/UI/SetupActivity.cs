@@ -820,7 +820,7 @@ public sealed class SetupActivity : AppCompatActivity
     private void ShowPresetPicker()
     {
         if (isCheckingAi || isFetchingModels) return;
-        var presets = ProviderPreset.All;
+        var presets = ProviderPreset.Selectable;
         var names = presets.Select(p => L.T(p.Name)).ToArray();
         var checkedIndex = Array.FindIndex(presets, p => p.Id == selectedPresetId);
         if (checkedIndex < 0) checkedIndex = 0;

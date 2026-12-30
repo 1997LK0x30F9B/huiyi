@@ -330,6 +330,7 @@ public sealed class AiClient
 
     internal static async Task<List<string>> ListModels(AiProvider p, HttpClient httpClient)
     {
+        if (p.Info.Id == LocalLlm.PresetId) return [.. LocalLlm.Models];
         using var req = new HttpRequestMessage(HttpMethod.Get, new Uri(BaseOf(p), "models"));
         if (AIKey.Read(p.Id) is { } key) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
         ApplyCustomHeaders(req, p);
@@ -621,6 +622,93 @@ public sealed class AiClient
             Log.Debug($"ai: {p.Preset} retrying without temperature");
             return await PostOnce(p, path, retryBody, timeout, ct, stateVersion);
         }
+    }
+
+    /// The built-in model runs inside the app: no HTTP and no key. The caller's timeout is a network
+    /// budget (30 s for notes), far too short for a phone CPU, so only the cancellation token bounds it.
+    private async Task<JsonNode> PostLocal(AiProvider p, JsonObject body, CancellationToken ct)
+    {
+        if (LocalLlm.Engine is not { } engine || !engine.IsReady(p.Model))
+            throw new AiException(AiFailure.Http, 503, L.T("本机模型还没准备好，请先在设置里下载本机 AI 模型"));
+        var messages = LocalMessages(body["messages"] as JsonArray);
+        if (messages.Count == 0) throw new AiException(AiFailure.Parse);
+        string text;
+        try
+        {
+            text = await engine.CompleteAsync(p.Model, messages, ct).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
+        {
+            Log.Debug($"local llm: failed ({ex.GetType().Name})");
+            throw new AiException(AiFailure.Http, 500, ex.Message);
+        }
+        return new JsonObject
+        {
+            ["model"] = p.Model,
+            ["choices"] = new JsonArray(new JsonObject
+            {
+                ["message"] = new JsonObject { ["role"] = "assistant", ["content"] = text },
+                ["finish_reason"] = "stop",
+            }),
+        };
+    }
+
+    /// Flattens OpenAI-style messages (plain text, or text plus an image_url data URL) for the local model.
+    internal static List<LocalLlmMessage> LocalMessages(JsonArray? messages)
+    {
+        var result = new List<LocalLlmMessage>();
+        if (messages == null) return result;
+        foreach (var node in messages)
+        {
+            if (node is not JsonObject message) continue;
+            var role = message["role"]?.GetValue<string>() ?? "user";
+            var content = message["content"];
+            if (content is JsonValue value && value.TryGetValue<string>(out var text))
+            {
+                result.Add(new LocalLlmMessage(role, text));
+                continue;
+            }
+            if (content is not JsonArray parts) continue;
+            var textBuilder = new StringBuilder();
+            byte[]? image = null;
+            string? mime = null;
+            foreach (var part in parts.OfType<JsonObject>())
+            {
+                switch (part["type"]?.GetValue<string>())
+                {
+                    case "text":
+                        textBuilder.Append(part["text"]?.GetValue<string>() ?? "");
+                        break;
+                    case "image_url" when image == null:
+                        if (TryDecodeDataUrl(part["image_url"]?["url"]?.GetValue<string>() ?? "", out var bytes, out var type))
+                        {
+                            image = bytes;
+                            mime = type;
+                        }
+                        break;
+                }
+            }
+            result.Add(new LocalLlmMessage(role, textBuilder.ToString(), image, mime));
+        }
+        return result;
+    }
+
+    internal static bool TryDecodeDataUrl(string url, out byte[] bytes, out string mime)
+    {
+        bytes = [];
+        mime = "image/png";
+        const string marker = ";base64,";
+        if (!url.StartsWith("data:", StringComparison.OrdinalIgnoreCase)) return false;
+        var at = url.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+        if (at < 0) return false;
+        mime = url[5..at];
+        try
+        {
+            bytes = Convert.FromBase64String(url[(at + marker.Length)..]);
+            return bytes.Length > 0;
+        }
+        catch (FormatException) { return false; }
     }
 
     private async Task<JsonNode> PostOnce(AiProvider p, string path, JsonObject body, TimeSpan timeout, CancellationToken ct = default, int? stateVersion = null)

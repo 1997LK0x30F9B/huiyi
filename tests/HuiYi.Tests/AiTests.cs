@@ -269,7 +269,8 @@ public sealed class AiTests : IDisposable
     public void PresetsAreWellFormed()
     {
         Assert.Equal(ProviderPreset.All.Length, ProviderPreset.All.Select(p => p.Id).Distinct().Count());
-        foreach (var p in ProviderPreset.All.Where(p => p.Id != "custom"))
+        // "custom" has no address until the user types one; the built-in model has no address at all.
+        foreach (var p in ProviderPreset.All.Where(p => p.Id is not ("custom" or LocalLlm.PresetId)))
         {
             Assert.True(Uri.TryCreate(p.BaseUrl, UriKind.Absolute, out var u) && u.Scheme.StartsWith("http"), p.Id);
             Assert.False(p.BaseUrl.EndsWith('/'), p.Id);

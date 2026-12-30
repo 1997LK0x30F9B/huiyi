@@ -214,8 +214,14 @@ public sealed class ModelStore
     public Task Download(AsrModel model, IProgress<(long Done, long Total)>? progress, CancellationToken ct, bool? preferChinaMirror = null) =>
         DownloadFilesAsync(FilesFor(model), progress, ct, preferChinaMirror ?? PreferChinaMirror);
 
-    private async Task DownloadFilesAsync(IReadOnlyList<ModelFile> files, IProgress<(long Done, long Total)>? progress, CancellationToken ct, bool mirror)
+    private Task DownloadFilesAsync(IReadOnlyList<ModelFile> files, IProgress<(long Done, long Total)>? progress, CancellationToken ct, bool mirror) =>
+        DownloadFilesTo(Root, files, progress, ct, mirror);
+
+    /// Downloads `files` into `root`, skipping what is already there with the right size and hash.
+    internal static async Task DownloadFilesTo(string root, IReadOnlyList<ModelFile> files,
+        IProgress<(long Done, long Total)>? progress, CancellationToken ct, bool mirror)
     {
+        string PathOf(string relative) => Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
         var totalBytes = files.Sum(f => f.Size);
         using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
         http.DefaultRequestHeaders.UserAgent.ParseAdd("HuiYi/0.1");

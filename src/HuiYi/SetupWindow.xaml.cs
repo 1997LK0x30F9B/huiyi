@@ -497,7 +497,7 @@ public partial class SetupWindow : Window
     }
 
     /// Platforms offered here: those with a model to start from (the rest are set up in settings).
-    private static readonly ProviderPreset[] Quick = ProviderPreset.All.Where(p => p.Models.Length > 0).ToArray();
+    private static readonly ProviderPreset[] Quick = ProviderPreset.Selectable.Where(p => p.Models.Length > 0).ToArray();
 
     private ProviderPreset Chosen => Quick.FirstOrDefault(p => p.Id == (SetupPreset.SelectedItem as ComboBoxItem)?.Tag as string) ?? Quick[0];
 

@@ -26,6 +26,8 @@ public static class LocalLlm
     /// 0.8B: the light fallback where memory is tight (weights ~0.5 GB, mmproj ~0.2 GB).
     public const string Qwen35Small = "qwen3.5-0.8b";
     public static readonly string[] Models = [Qwen35Medium, Qwen35Small];
+    /// Run the model on the GPU when the platform has a working backend (Vulkan on Android); falls back to CPU.
+    public static bool UseGpu { get; set; } = true;
     public static ILocalLlmEngine? Engine { get; set; }
     public static bool Available => Engine != null;
     /// True when this platform can run models in-process and `model` is downloaded and ready.

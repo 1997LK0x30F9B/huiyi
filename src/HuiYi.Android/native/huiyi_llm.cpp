@@ -5,6 +5,7 @@
 #include "llama.h"
 #include "mtmd.h"
 #include "mtmd-helper.h"
+#include "ggml-backend.h"
 
 #include <atomic>
 #include <cstdio>
@@ -28,7 +29,8 @@ struct huiyi_llm {
     mtmd_context * mctx = nullptr;
     std::string mmproj_path;
     int n_ctx = 4096;
-    int n_batch = 512;
+    int n_batch = 128;
+    int gpu_layers = 0;
     std::atomic<bool> cancel{false};
     std::mutex gate;
 };
@@ -87,8 +89,19 @@ void token_callback_bridge(const char * piece, void * user) {
 
 extern "C" {
 
+/// Name of the GPU backend llama.cpp can use here, or "cpu" when none.
+HUIYI_API const char * huiyi_llm_backend(void)
+{
+    const size_t n = ggml_backend_dev_count();
+    for (size_t i = 0; i < n; i++) {
+        ggml_backend_dev_t dev = ggml_backend_dev_get(i);
+        if (dev && ggml_backend_dev_type(dev) == GGML_BACKEND_DEVICE_TYPE_GPU) return ggml_backend_dev_name(dev);
+    }
+    return "cpu";
+}
+
 HUIYI_API huiyi_llm * huiyi_llm_open(const char * model_path, const char * mmproj_path, int n_ctx, int n_threads,
-                                     char * err, int err_len)
+                                     int n_gpu_layers, char * err, int err_len)
 {
     if (!model_path || !*model_path) {
         write_error(err, err_len, "no model path");
@@ -101,7 +114,9 @@ HUIYI_API huiyi_llm * huiyi_llm_open(const char * model_path, const char * mmpro
     h->n_batch = 128;
 
     llama_model_params mparams = llama_model_default_params();
-    mparams.n_gpu_layers = 0;
+    // GPU when the build has a backend and the device offers one; llama.cpp falls back to CPU by itself.
+    mparams.n_gpu_layers = n_gpu_layers;
+    h->gpu_layers = n_gpu_layers;
     // Weights stay mmapped from the GGUF (clean pages the OS can drop under pressure instead of
     // killing the app) and arch-marked tensors are read on demand, llama.cpp's own version of the
     // disk tier: the model file is the backing store, RAM only holds what is being used.
@@ -160,7 +175,7 @@ static bool ensure_mmproj(huiyi_llm * h, char * err, int err_len)
         return false;
     }
     mtmd_context_params vparams = mtmd_context_params_default();
-    vparams.use_gpu = false;
+    vparams.use_gpu = h->gpu_layers != 0;
     vparams.n_threads = 4;
     vparams.print_timings = false;
     vparams.warmup = false;

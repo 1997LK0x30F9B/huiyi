@@ -8,7 +8,8 @@
 
 extern "C" {
 struct huiyi_llm;
-huiyi_llm * huiyi_llm_open(const char * model_path, const char * mmproj_path, int n_ctx, int n_threads, char * err, int err_len);
+const char * huiyi_llm_backend(void);
+huiyi_llm * huiyi_llm_open(const char * model_path, const char * mmproj_path, int n_ctx, int n_threads, int n_gpu_layers, char * err, int err_len);
 void huiyi_llm_close(huiyi_llm * h);
 int huiyi_llm_chat(huiyi_llm * h, const char * const * roles, const char * const * contents, int n_messages,
                    const char * image_path, int max_tokens, void (*cb)(const char *, void *), void * user,
@@ -45,12 +46,12 @@ int main(int argc, char ** argv) {
         return 2;
     }
     char err[512] = {0};
-    auto * h = huiyi_llm_open(argv[1], argv[2], argc > 5 ? atoi(argv[5]) : 2048, 4, err, sizeof(err));
+    auto * h = huiyi_llm_open(argv[1], argv[2], argc > 5 ? atoi(argv[5]) : 2048, 4, argc > 6 ? atoi(argv[6]) : 0, err, sizeof(err));
     if (!h) {
         std::fprintf(stderr, "open failed: %s\n", err);
         return 1;
     }
-    std::printf("loaded, peak RSS %ld MB\n", peak_rss_mb());
+    std::printf("loaded on %s, peak RSS %ld MB\n", huiyi_llm_backend(), peak_rss_mb());
     rss_breakdown();
     const char * roles[] = {"system", "user"};
     const char * contents[] = {"你是一个会议助手，用简体中文回答，简洁准确。", argv[3]};

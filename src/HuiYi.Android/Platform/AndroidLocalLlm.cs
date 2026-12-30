@@ -104,7 +104,10 @@ internal sealed class AndroidLocalLlm : ILocalLlmEngine, IDisposable
             {
                 Marshal.WriteByte(error, 0);
                 var threads = Math.Clamp(Environment.ProcessorCount / 2, 2, 4);
-                handle = Native.huiyi_llm_open(modelPath, mmprojPath, 4096, threads, error, 512);
+                // All layers on the GPU when one is available (llama.cpp keeps what does not fit on the CPU);
+                // `LocalLlm.UseGpu` off forces the CPU-only path.
+                var gpuLayers = LocalLlm.UseGpu ? 99 : 0;
+                handle = Native.huiyi_llm_open(modelPath, mmprojPath, 4096, threads, gpuLayers, error, 512);
                 if (handle == IntPtr.Zero)
                 {
                     var detail = Marshal.PtrToStringUTF8(error);
@@ -190,7 +193,7 @@ internal sealed class AndroidLocalLlm : ILocalLlmEngine, IDisposable
         internal static extern IntPtr huiyi_llm_open(
             [MarshalAs(UnmanagedType.LPUTF8Str)] string modelPath,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string mmprojPath,
-            int nCtx, int nThreads, IntPtr error, int errorLength);
+            int nCtx, int nThreads, int nGpuLayers, IntPtr error, int errorLength);
 
         [DllImport(Lib, EntryPoint = "huiyi_llm_close", CallingConvention = CallingConvention.Cdecl)]
         internal static extern void huiyi_llm_close(IntPtr handle);

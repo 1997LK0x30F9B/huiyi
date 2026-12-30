@@ -15,37 +15,39 @@ public interface ILocalLlmEngine
     Task<string> CompleteAsync(string model, IReadOnlyList<LocalLlmMessage> messages, CancellationToken ct);
 }
 
-/// The built-in offline AI service: a small multimodal GGUF model (Qwen3-VL-2B, ~1.55 GB) that runs on
-/// the phone itself, so notes, clean copy and screenshot OCR need neither a key nor a network.
+/// The built-in offline AI service: the newest small multimodal model that llama.cpp can run on a phone
+/// (Gemma 4 E2B, April 2026, Apache-2.0, text + images + audio input), so notes, clean copy and
+/// screenshot OCR need neither a key nor a network.
 public static class LocalLlm
 {
     public const string PresetId = "local";
-    public const string Qwen3Vl2B = "qwen3vl-2b";
-    public static readonly string[] Models = [Qwen3Vl2B];
+    /// The newest ≤3B multimodal model with ready GGUF and mmproj files.
+    public const string Gemma4E2B = "gemma4-e2b";
+    public static readonly string[] Models = [Gemma4E2B];
     public static ILocalLlmEngine? Engine { get; set; }
     public static bool Available => Engine != null;
     /// True when this platform can run models in-process and `model` is downloaded and ready.
     public static bool IsReady(string? model) => Engine is { } engine && !string.IsNullOrWhiteSpace(model) && engine.IsReady(model);
     /// Short name for the model picker.
-    public static string DisplayName(string? model) => model == Qwen3Vl2B ? "Qwen3-VL-2B（本机）" : (model ?? "");
+    public static string DisplayName(string? model) => model == Gemma4E2B ? "Gemma 4 E2B（本机）" : (model ?? "");
 }
 
 /// The built-in model's files: llama.cpp GGUF weights plus the vision projector (mmproj) for screenshots.
 /// Downloaded on demand, never bundled, each checked against a pinned SHA-256 before use.
 public sealed class LocalModelStore
 {
-    private const string Qwen3VlRepo = "Qwen/Qwen3-VL-2B-Instruct-GGUF";
+    private const string Gemma4E2BRepo = "unsloth/gemma-4-E2B-it-GGUF";
 
-    public static readonly ModelStore.ModelFile[] Qwen3Vl2BFiles =
+    public static readonly ModelStore.ModelFile[] Gemma4E2BFiles =
     [
-        new("Qwen3VL-2B-Instruct-Q4_K_M.gguf",
-            [$"https://huggingface.co/{Qwen3VlRepo}/resolve/main/Qwen3VL-2B-Instruct-Q4_K_M.gguf",
-             $"https://www.modelscope.cn/models/{Qwen3VlRepo}/resolve/master/Qwen3VL-2B-Instruct-Q4_K_M.gguf"],
-            1_107_409_952, "089d75c52f4b7ffc56ba998ffc50aae89fcafc755f9e7208aacca281dca6c2ae"),
-        new("mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf",
-            [$"https://huggingface.co/{Qwen3VlRepo}/resolve/main/mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf",
-             $"https://www.modelscope.cn/models/{Qwen3VlRepo}/resolve/master/mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf"],
-            445_053_216, "f9a68fabba69c3b81e153367b2c7521030b0fa8bb0de400c9599c8e6725f9c82"),
+        new("gemma-4-E2B-it-Q4_K_M.gguf",
+            [$"https://huggingface.co/{Gemma4E2BRepo}/resolve/main/gemma-4-E2B-it-Q4_K_M.gguf",
+             $"https://www.modelscope.cn/models/{Gemma4E2BRepo}/resolve/master/gemma-4-E2B-it-Q4_K_M.gguf"],
+            3_106_738_272, "740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8"),
+        new("mmproj-F16.gguf",
+            [$"https://huggingface.co/{Gemma4E2BRepo}/resolve/main/mmproj-F16.gguf",
+             $"https://www.modelscope.cn/models/{Gemma4E2BRepo}/resolve/master/mmproj-F16.gguf"],
+            985_654_080, "140be8d7849741f88c50757d529b84373ee8e27052cc2236855b537f4a8215fa"),
     ];
 
     public string Root { get; }
@@ -53,7 +55,7 @@ public sealed class LocalModelStore
     public LocalModelStore(string? root = null) => Root = Path.Combine(root ?? Paths.Models, "local");
 
     public static IReadOnlyList<ModelStore.ModelFile> FilesOf(string model) =>
-        model == LocalLlm.Qwen3Vl2B ? Qwen3Vl2BFiles : [];
+        model == LocalLlm.Gemma4E2B ? Gemma4E2BFiles : [];
 
     public string PathOf(string relative) => Path.Combine(Root, relative.Replace('/', Path.DirectorySeparatorChar));
     /// The GGUF the native engine loads.

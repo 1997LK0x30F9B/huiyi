@@ -39,6 +39,8 @@ public sealed class HuiYiApplication : Application
 
         AndroidPaths.Init(this);
         AIKey.Backend = new AndroidKeyStore();
+        // The built-in offline AI service (llama.cpp over libhuiyi_llm.so); unavailable without that .so.
+        LocalLlm.Engine = new AndroidLocalLlm(new LocalModelStore());
         CurrentModel = new AndroidAppModel();
         UI.AppColors.ApplyAppTheme(CurrentModel.Settings.Theme);
         CurrentModel.IsBackgroundServiceBusy = () => MeetingForegroundService.IsBusy;

@@ -1,0 +1,276 @@
+// HuiYi built-in offline LLM bridge over llama.cpp (libllama + libmtmd).
+// One handle keeps one GGUF model (+ its mmproj vision projector) loaded; chats run on one thread.
+// API used by src/HuiYi.Android/Platform/AndroidLocalLlm.cs.
+
+#include "llama.h"
+#include "mtmd.h"
+#include "mtmd-helper.h"
+
+#include <atomic>
+#include <cstdio>
+#include <cstring>
+#include <mutex>
+#include <string>
+#include <vector>
+
+#if defined(_WIN32)
+#define HUIYI_API __declspec(dllexport)
+#else
+#define HUIYI_API __attribute__((visibility("default")))
+#endif
+
+namespace {
+
+struct huiyi_llm {
+    llama_model * model = nullptr;
+    llama_context * ctx = nullptr;
+    const llama_vocab * vocab = nullptr;
+    mtmd_context * mctx = nullptr;
+    int n_ctx = 4096;
+    int n_batch = 512;
+    std::atomic<bool> cancel{false};
+    std::mutex gate;
+};
+
+void write_error(char * err, int err_len, const char * message) {
+    if (!err || err_len <= 0) return;
+    if (!message) message = "";
+    int n = (int) std::strlen(message);
+    if (n > err_len - 1) n = err_len - 1;
+    std::memcpy(err, message, (size_t) n);
+    err[n] = '\0';
+}
+
+// Applies the model's chat template (llama.cpp's built-in ones), falling back to a plain transcript.
+std::string build_prompt(const huiyi_llm & h, const char * const * roles, const char * const * contents, int n_messages)
+{
+    std::vector<llama_chat_message> chat;
+    chat.reserve((size_t) n_messages);
+    size_t total_chars = 0;
+    for (int i = 0; i < n_messages; i++) {
+        const char * role = roles[i] ? roles[i] : "user";
+        const char * content = contents[i] ? contents[i] : "";
+        chat.push_back({role, content});
+        total_chars += std::strlen(role) + std::strlen(content);
+    }
+    const char * tmpl = llama_model_chat_template(h.model, nullptr);
+    if (tmpl) {
+        std::vector<char> buf(total_chars * 2 + 1024);
+        int32_t n = llama_chat_apply_template(tmpl, chat.data(), chat.size(), true, buf.data(), (int32_t) buf.size());
+        if (n > 0 && (size_t) n <= buf.size()) return std::string(buf.data(), (size_t) n);
+        if (n > (int32_t) buf.size()) {
+            buf.resize((size_t) n + 1);
+            n = llama_chat_apply_template(tmpl, chat.data(), chat.size(), true, buf.data(), (int32_t) buf.size());
+            if (n > 0) return std::string(buf.data(), (size_t) n);
+        }
+    }
+    std::string prompt;
+    for (const auto & m : chat) {
+        prompt += m.role;
+        prompt += ": ";
+        prompt += m.content;
+        prompt += "\n";
+    }
+    prompt += "assistant: ";
+    return prompt;
+}
+
+void token_callback_bridge(const char * piece, void * user) {
+    // user is the C callback + its context, packed by huiyi_llm_chat.
+    using cb_t = void (*)(const char *, void *);
+    auto * pair = static_cast<std::pair<cb_t, void *> *>(user);
+    if (pair && pair->first) pair->first(piece, pair->second);
+}
+
+} // namespace
+
+extern "C" {
+
+HUIYI_API huiyi_llm * huiyi_llm_open(const char * model_path, const char * mmproj_path, int n_ctx, int n_threads,
+                                     char * err, int err_len)
+{
+    if (!model_path || !*model_path) {
+        write_error(err, err_len, "no model path");
+        return nullptr;
+    }
+    llama_backend_init();
+
+    auto * h = new huiyi_llm();
+    h->n_ctx = n_ctx > 0 ? n_ctx : 4096;
+    h->n_batch = 128;
+
+    llama_model_params mparams = llama_model_default_params();
+    mparams.n_gpu_layers = 0;
+    h->model = llama_model_load_from_file(model_path, mparams);
+    if (!h->model) {
+        write_error(err, err_len, "failed to load model");
+        delete h;
+        return nullptr;
+    }
+    h->vocab = llama_model_get_vocab(h->model);
+
+    llama_context_params cparams = llama_context_default_params();
+    cparams.n_ctx = (uint32_t) h->n_ctx;
+    cparams.n_batch = (uint32_t) h->n_batch;
+    cparams.n_threads = n_threads > 0 ? n_threads : 4;
+    cparams.n_threads_batch = cparams.n_threads;
+    h->ctx = llama_init_from_model(h->model, cparams);
+    if (!h->ctx) {
+        write_error(err, err_len, "failed to create context");
+        llama_model_free(h->model);
+        delete h;
+        return nullptr;
+    }
+    llama_set_n_threads(h->ctx, cparams.n_threads, cparams.n_threads_batch);
+
+    if (mmproj_path && *mmproj_path) {
+        mtmd_context_params vparams = mtmd_context_params_default();
+        vparams.use_gpu = false;
+        vparams.n_threads = cparams.n_threads;
+        vparams.print_timings = false;
+        vparams.warmup = false;
+        h->mctx = mtmd_init_from_file(mmproj_path, h->model, vparams);
+        if (!h->mctx) {
+            write_error(err, err_len, "failed to load mmproj");
+            llama_free(h->ctx);
+            llama_model_free(h->model);
+            delete h;
+            return nullptr;
+        }
+    }
+    return h;
+}
+
+HUIYI_API void huiyi_llm_close(huiyi_llm * h)
+{
+    if (!h) return;
+    if (h->mctx) mtmd_free(h->mctx);
+    if (h->ctx) llama_free(h->ctx);
+    if (h->model) llama_model_free(h->model);
+    delete h;
+}
+
+HUIYI_API void huiyi_llm_cancel(huiyi_llm * h)
+{
+    if (h) h->cancel.store(true);
+}
+
+HUIYI_API int huiyi_llm_chat(huiyi_llm * h, const char * const * roles, const char * const * contents, int n_messages,
+                             const char * image_path, int max_tokens,
+                             void (*cb)(const char * piece, void * user), void * user,
+                             char * err, int err_len)
+{
+    if (!h || !h->ctx) {
+        write_error(err, err_len, "model not loaded");
+        return 1;
+    }
+    if (n_messages <= 0) {
+        write_error(err, err_len, "empty prompt");
+        return 1;
+    }
+    std::lock_guard<std::mutex> lock(h->gate);
+    h->cancel.store(false);
+
+    // A fresh conversation each call: drop whatever the last one left in the KV cache.
+    llama_memory_clear(llama_get_memory(h->ctx), true);
+    llama_perf_context_reset(h->ctx);
+
+    std::vector<std::string> texts(n_messages);
+    std::vector<const char *> msg_contents(n_messages);
+    const std::string marker = mtmd_default_marker();
+    for (int i = 0; i < n_messages; i++) texts[i] = contents[i] ? contents[i] : "";
+    if (image_path && *image_path) {
+        // Attach the screenshot to the last user turn, where the model's template expects media.
+        int target = -1;
+        for (int i = n_messages - 1; i >= 0; i--) {
+            if (roles[i] && std::strcmp(roles[i], "user") == 0) { target = i; break; }
+        }
+        if (target < 0) target = n_messages - 1;
+        texts[target] = marker + texts[target];
+    }
+    for (int i = 0; i < n_messages; i++) msg_contents[i] = texts[i].c_str();
+
+    std::string prompt = build_prompt(*h, roles, msg_contents.data(), n_messages);
+
+    mtmd_helper_bitmap_wrapper bitmap{};
+    bool have_bitmap = false;
+    if (image_path && *image_path) {
+        mtmd_helper_init_opt opt = mtmd_helper_init_opt_default();
+        bitmap = mtmd_helper_bitmap_init_from_file(h->mctx, image_path, false, opt);
+        if (!bitmap.bitmap) {
+            write_error(err, err_len, "failed to read image");
+            return 2;
+        }
+        have_bitmap = true;
+    }
+
+    mtmd_input_text input{};
+    input.text = prompt.c_str();
+    input.text_len = prompt.size();
+    input.add_special = true;
+    input.parse_special = true;
+
+    mtmd_input_chunks * chunks = mtmd_input_chunks_init();
+    const mtmd_bitmap * bitmaps[1] = { bitmap.bitmap };
+    int32_t rc = mtmd_tokenize(h->mctx, chunks, &input, bitmaps, have_bitmap ? 1 : 0);
+    if (rc != 0) {
+        mtmd_input_chunks_free(chunks);
+        if (have_bitmap) mtmd_bitmap_free(bitmap.bitmap);
+        write_error(err, err_len, "failed to tokenize prompt");
+        return 3;
+    }
+
+    llama_pos n_past = 0;
+    rc = mtmd_helper_eval_chunks(h->mctx, h->ctx, chunks, 0, 0, h->n_batch, true, &n_past);
+    mtmd_input_chunks_free(chunks);
+    if (have_bitmap) mtmd_bitmap_free(bitmap.bitmap);
+    if (rc != 0) {
+        write_error(err, err_len, "failed to evaluate prompt");
+        return 4;
+    }
+
+    llama_sampler_chain_params sparams = llama_sampler_chain_default_params();
+    llama_sampler * smpl = llama_sampler_chain_init(sparams);
+    llama_sampler_chain_add(smpl, llama_sampler_init_top_k(40));
+    llama_sampler_chain_add(smpl, llama_sampler_init_top_p(0.9f, 1));
+    llama_sampler_chain_add(smpl, llama_sampler_init_temp(0.2f));
+    llama_sampler_chain_add(smpl, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
+
+    llama_batch_ext * batch = llama_batch_ext_init(h->ctx);
+    std::pair<void (*)(const char *, void *), void *> relay{cb, user};
+    int limit = max_tokens > 0 ? max_tokens : 1024;
+    int status = 0;
+    for (int i = 0; i < limit; i++) {
+        if (h->cancel.load()) { status = 5; break; }
+        llama_token id = llama_sampler_sample(smpl, h->ctx, -1);
+        llama_sampler_accept(smpl, id);
+        if (llama_vocab_is_eog(h->vocab, id)) break;
+        char piece[512];
+        int n = llama_token_to_piece(h->vocab, id, piece, (int) sizeof(piece), 0, true);
+        if (n > 0 && cb) {
+            piece[n < (int) sizeof(piece) ? n : (int) sizeof(piece) - 1] = '\0';
+            cb(piece, user);
+        }
+        if (i + 1 >= limit) break;
+        llama_batch_ext_clear(batch);
+        llama_batch_ext_add_token(batch, 0, id);
+        llama_pos pos = n_past;
+        llama_batch_ext_set_pos(batch, 0, &pos);
+        llama_batch_ext_set_output_logits(batch, 0, true);
+        n_past++;
+        if (h->cancel.load()) { status = 5; break; }
+        rc = llama_process(h->ctx, LLAMA_PROCESS_TYPE_DECODE, batch);
+        if (rc < 0) {
+            write_error(err, err_len, "decode failed");
+            status = 6;
+            break;
+        }
+    }
+    (void) relay;
+    llama_batch_ext_free(batch);
+    llama_sampler_free(smpl);
+    if (status != 0 && status != 5) return status;
+    return 0;
+}
+
+} // extern "C"

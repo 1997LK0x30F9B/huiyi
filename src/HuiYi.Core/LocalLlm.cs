@@ -23,6 +23,8 @@ public static class LocalLlm
     public const string PresetId = "local";
     /// 2B: the default — the best notes that still fit a phone (weights ~1.3 GB, mmproj ~0.7 GB).
     public const string Qwen35Medium = "qwen3.5-2b";
+    /// The id used for weights copied into the app folder by hand (no download).
+    public const string SideLoaded = "LFM3-VL-2B";
     /// 0.8B: the light fallback where memory is tight (weights ~0.5 GB, mmproj ~0.2 GB).
     public const string Qwen35Small = "qwen3.5-0.8b";
     public static readonly string[] Models = [Qwen35Medium, Qwen35Small];
@@ -72,7 +74,13 @@ public sealed class LocalModelStore
     public string Root { get; }
     public bool PreferChinaMirror { get; set; } = true;
     /// Each model has its own folder: both publish a file called `mmproj-F16.gguf`.
-    public LocalModelStore(string? root = null) => Root = Path.Combine(root ?? Paths.Models, "local");
+    public LocalModelStore(string? root = null, string? sideLoadRoot = null)
+    {
+        Root = Path.Combine(root ?? Paths.Models, "local");
+        SideLoadRoot = sideLoadRoot;
+    }
+    /// Where hand-copied weights are looked for (the app external files dir, reachable over USB).
+    public string? SideLoadRoot { get; }
 
     public static IReadOnlyList<ModelStore.ModelFile> FilesOf(string model) => model switch
     {
@@ -83,17 +91,20 @@ public sealed class LocalModelStore
 
     public string PathOf(string model, string relative) =>
         Path.Combine(Root, model, relative.Replace('/', Path.DirectorySeparatorChar));
-    /// The GGUF the native engine loads.
-    public string ModelPath(string model) => PathOf(model, FilesOf(model)[0].RelativePath);
-    /// The vision projector (mmproj) that lets the model read meeting screenshots.
-    public string MmprojPath(string model) => PathOf(model, FilesOf(model)[1].RelativePath);
-    public long TotalBytes(string model) => FilesOf(model).Sum(f => f.Size);
 
-    public bool IsReady(string model) =>
-        FilesOf(model) is { Count: > 0 } files && files.All(f =>
+    private const string MainFile = "LFM3-VL-2B-Q4_K_M.gguf";
+    private const string VisionFile = "mmproj-LFM3-VL-2B-Q8_0.gguf";
+    public string ModelPath(string model) => model == LocalLlm.SideLoaded
+        ? Path.Combine(SideLoadRoot!, MainFile) : PathOf(model, FilesOf(model)[0].RelativePath);
+    public string MmprojPath(string model) => model == LocalLlm.SideLoaded
+        ? Path.Combine(SideLoadRoot!, VisionFile) : PathOf(model, FilesOf(model)[1].RelativePath);
+    public long TotalBytes(string model) => model == LocalLlm.SideLoaded ? 1302659680L : FilesOf(model).Sum(f => f.Size);
+    public bool IsReady(string model) => model == LocalLlm.SideLoaded
+        ? SideLoadRoot != null && new FileInfo(ModelPath(model)) is { Exists: true, Length: 1099627808 }
+            && new FileInfo(MmprojPath(model)) is { Exists: true, Length: 203031872 }
+        : FilesOf(model) is { Count: > 0 } files && files.All(f =>
             new FileInfo(PathOf(model, f.RelativePath)) is { Exists: true } info
-            && f.Fits(info.Length)
-            && File.Exists(PathOf(model, f.RelativePath) + ".ok"));
+            && f.Fits(info.Length) && File.Exists(PathOf(model, f.RelativePath) + ".ok"));
 
     /// Downloads what is missing into the model's own folder. `progress` gets (bytes done, bytes total).
     public Task Download(string model, IProgress<(long Done, long Total)>? progress, CancellationToken ct, bool? preferChinaMirror = null) =>

@@ -40,7 +40,9 @@ public sealed class HuiYiApplication : Application
         AndroidPaths.Init(this);
         AIKey.Backend = new AndroidKeyStore();
         // The built-in offline AI service (llama.cpp over libhuiyi_llm.so); unavailable without that .so.
-        LocalLlm.Engine = new AndroidLocalLlm(new LocalModelStore());
+        // Hand-copied weights live in the app's external files dir (readable over USB, no storage permission).
+        var externalFiles = GetExternalFilesDir(null)?.AbsolutePath;
+        LocalLlm.Engine = new AndroidLocalLlm(new LocalModelStore(sideLoadRoot: externalFiles == null ? null : Path.Combine(externalFiles, "local-llm")));
         Log.Debug($"local llm: {AndroidLocalLlm.DescribeAccelerator()}");
         CurrentModel = new AndroidAppModel();
         UI.AppColors.ApplyAppTheme(CurrentModel.Settings.Theme);

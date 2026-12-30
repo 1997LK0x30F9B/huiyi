@@ -5851,4 +5851,7 @@
   <data name="qwen3-asr-flash（默认 · 极速多语）" xml:space="preserve">
     <value>qwen3-asr-flash（默认 · 极速多语）</value>
   </data>
+  <data name="已导入的本机模型" xml:space="preserve">
+    <value>已导入的本机模型</value>
+  </data>
 </root>

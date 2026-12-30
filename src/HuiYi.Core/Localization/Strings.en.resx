@@ -5851,4 +5851,7 @@ Merge misheard forms and keep the target translations and note if they conflict.
   <data name="qwen3-asr-flash（默认 · 极速多语）" xml:space="preserve">
     <value>qwen3-asr-flash (default · fast multilingual)</value>
   </data>
+  <data name="已导入的本机模型" xml:space="preserve">
+    <value>Hand-copied local model</value>
+  </data>
 </root>

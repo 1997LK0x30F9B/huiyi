@@ -675,7 +675,8 @@ public sealed class AiProvidersActivity : AppCompatActivity
                 suppressFieldEvents = false;
             }
 
-            UpdateModelAdapter(preset.Models);
+            var modelsForPreset = preset.Id == LocalLlm.PresetId ? LocalModelsForPicker() : preset.Models;
+            UpdateModelAdapter(modelsForPreset);
 
             if (customModelHint != null)
             {
@@ -684,13 +685,20 @@ public sealed class AiProvidersActivity : AppCompatActivity
             }
             else
             {
-                modelHint.Text = preset.Models.Length > 0
+                modelHint.Text = modelsForPreset.Length > 0
                     ? L.T("可以从列表里选，也可以直接输入模型名")
                     : L.T("直接输入模型名，或先填 key 再获取列表");
                 modelHint.SetTextColor(new Color(ColorMuted));
             }
 
             SyncKeyUi(preset);
+            var local = preset.Id == LocalLlm.PresetId;
+            urlLayout.Visibility = keyLayout.Visibility = headersLayout.Visibility = keyHint.Visibility = local ? ViewStates.Gone : ViewStates.Visible;
+            if (local) {
+                presetHint.Text = L.T("已导入的本机模型");
+                if (!modelsForPreset.Contains(modelInput.Text)) modelInput.SetText(modelsForPreset.FirstOrDefault() ?? "", false);
+                modelHint.Text = LocalLlm.IsReady(modelInput.Text) ? L.T("已就绪") : L.T("还没有可用模型");
+            }
         }
 
         void SetBusyState(bool busy, AndroidX.AppCompat.App.AlertDialog dialog)
@@ -785,6 +793,22 @@ public sealed class AiProvidersActivity : AppCompatActivity
         {
             if (isBusy) return;
             var preset = ProviderPreset.Find(draftPresetId);
+            if (preset.Id == LocalLlm.PresetId)
+            {
+                var localModels = LocalModelsForPicker();
+                UpdateModelAdapter(localModels);
+                customModelHint = localModels.Length > 0 ? L.F("共 {0} 个模型，点击选择", localModels.Length) : L.T("还没有可用模型");
+                modelHint.Text = customModelHint;
+                modelHint.SetTextColor(new Color(localModels.Length > 0 ? ColorPrimary : ColorWarn));
+                if (localModels.Length > 0) ShowSearchableModelPickerDialog(localModels.ToList(), modelInput.Text?.Trim() ?? "", chosenModel =>
+                {
+                    suppressFieldEvents = true;
+                    modelInput.SetText(chosenModel, false);
+                    modelLayout.Error = null;
+                    suppressFieldEvents = false;
+                });
+                return;
+            }
             var rawUrl = urlInput.Text?.Trim() ?? "";
             if (rawUrl.Length == 0 && preset.BaseUrl.Length > 0) rawUrl = preset.BaseUrl;
             var normalizedUrl = preset.NormalizeBaseUrl(rawUrl).TrimEnd('/');
@@ -911,11 +935,12 @@ public sealed class AiProvidersActivity : AppCompatActivity
                 dialogStatus.Text = "";
 
                 var preset = ProviderPreset.Find(draftPresetId);
-                var rawUrl = urlInput.Text?.Trim() ?? "";
-                if (rawUrl.Length == 0 && preset.BaseUrl.Length > 0) rawUrl = preset.BaseUrl;
-                var normalizedUrl = preset.NormalizeBaseUrl(rawUrl).TrimEnd('/');
-
-                if (!Uri.TryCreate(normalizedUrl, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
+                var isBuiltIn = preset.Id == LocalLlm.PresetId;
+                // The in-app model has no server: its "address" is just a marker.
+                var rawUrlForSave = urlInput.Text?.Trim() ?? "";
+                if (rawUrlForSave.Length == 0) rawUrlForSave = preset.BaseUrl;
+                var normalizedUrl = isBuiltIn ? preset.BaseUrl : preset.NormalizeBaseUrl(rawUrlForSave).TrimEnd('/');
+                if (!isBuiltIn && (!Uri.TryCreate(normalizedUrl, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https")))
                 {
                     urlLayout.Error = L.T("Base URL 不对，应该像 https://api.example.com/v1");
                     return;
@@ -926,7 +951,7 @@ public sealed class AiProvidersActivity : AppCompatActivity
                 suppressFieldEvents = false;
 
                 var modelName = modelInput.Text?.Trim() ?? "";
-                if (modelName.Length == 0)
+                if (modelName.Length == 0 || (isBuiltIn && !LocalLlm.IsReady(modelName)))
                 {
                     modelLayout.Error = L.T("请先选择或输入一个模型");
                     return;
@@ -1052,6 +1077,18 @@ public sealed class AiProvidersActivity : AppCompatActivity
                     negBtn.Text = L.T("关闭");
             };
         }
+    }
+
+    /// What the built-in model picker offers: the downloadable models plus hand-copied weights.
+    private string[] LocalModelsForPicker()
+    {
+        var ext = GetExternalFilesDir(null)?.AbsolutePath;
+        var store = new LocalModelStore(sideLoadRoot: ext == null ? null : System.IO.Path.Combine(ext, "local-llm"));
+        var list = LocalLlm.Models.Where(m => store.IsReady(m)).ToList();
+        if (store.IsReady(LocalLlm.SideLoaded)) list.Add(LocalLlm.SideLoaded);
+        // Nothing on disk yet: still offer the names so one can be saved and downloaded later.
+
+        return list.ToArray();
     }
 
     private void ShowPresetPickerDialog(string selectedPresetId, Action<ProviderPreset> onPicked)

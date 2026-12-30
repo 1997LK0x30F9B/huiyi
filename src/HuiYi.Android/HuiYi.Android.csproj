@@ -22,6 +22,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Built by scripts/build-android-llm.sh (and the android-ci workflow): llama.cpp + our bridge.
+         Absent in a plain checkout; the app then reports the built-in model as unavailable. -->
+    <AndroidNativeLibrary Include="lib\arm64-v8a\libhuiyi_llm.so" Abi="arm64-v8a" Condition="Exists('lib\arm64-v8a\libhuiyi_llm.so')" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Xamarin.Google.Android.Material" Version="1.14.0.6" />
     <PackageReference Include="Xamarin.AndroidX.AppCompat" Version="1.7.1.4" />
     <PackageReference Include="Xamarin.AndroidX.RecyclerView" Version="1.4.0.6" />
